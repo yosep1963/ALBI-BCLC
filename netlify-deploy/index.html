@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e3c72">
+    <meta name="description" content="HCC Staging & Treatment System - BCLC 2022 가이드라인 기반 간세포암 병기 결정 시스템">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HCC Staging">
+
+    <title>HCC Staging System - ALBI-BCLC</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <h1>HCC Staging & Treatment System</h1>
+        <p class="subtitle">BCLC 2022 가이드라인 기반 간세포암 병기 결정 시스템</p>
+        <p class="sub-subtitle">ALBI / mALBI Grade 통합 평가</p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Input Section -->
+        <section class="input-section">
+            <h2 class="section-title">환자 정보 입력</h2>
+
+            <!-- 간기능 검사 -->
+            <div class="input-group">
+                <h3 class="group-title">간기능 검사</h3>
+
+                <div class="input-field">
+                    <label for="albumin">Albumin (g/dL)</label>
+                    <input type="number" id="albumin" step="0.1" min="0.1" max="10" placeholder="예: 3.5">
+                    <span class="hint">정상 범위: 3.5-5.0 g/dL</span>
+                </div>
+
+                <div class="input-field">
+                    <label for="bilirubin">Bilirubin</label>
+                    <div class="input-with-select">
+                        <input type="number" id="bilirubin" step="0.1" min="0.1" max="100" placeholder="예: 1.0">
+                        <select id="bilirubin-unit">
+                            <option value="mgdl">mg/dL</option>
+                            <option value="umol">μmol/L</option>
+                        </select>
+                    </div>
+                    <span class="hint" id="bilirubin-conversion">정상: 0.1-1.2 mg/dL</span>
+                </div>
+
+                <div class="input-field">
+                    <label for="inr">INR</label>
+                    <input type="number" id="inr" step="0.1" min="0.1" max="10" placeholder="예: 1.0">
+                    <span class="hint">정상 범위: 0.9-1.1</span>
+                </div>
+
+                <div class="input-field">
+                    <label for="ascites">복수 (Ascites)</label>
+                    <select id="ascites">
+                        <option value="none">없음</option>
+                        <option value="mild">경도 (이뇨제 반응)</option>
+                        <option value="moderate_severe">중등도-중증</option>
+                    </select>
+                </div>
+
+                <div class="input-field">
+                    <label for="encephalopathy">간성뇌증 (Encephalopathy)</label>
+                    <select id="encephalopathy">
+                        <option value="none">없음</option>
+                        <option value="grade1_2">Grade 1-2</option>
+                        <option value="grade3_4">Grade 3-4</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 종양 특성 -->
+            <div class="input-group">
+                <h3 class="group-title">종양 특성</h3>
+
+                <div class="input-field">
+                    <label for="tumor-count">종양 개수</label>
+                    <input type="number" id="tumor-count" step="1" min="1" max="100" placeholder="예: 1">
+                </div>
+
+                <div class="input-field">
+                    <label for="tumor-size">최대 종양 크기 (cm)</label>
+                    <input type="number" id="tumor-size" step="0.1" min="0.1" max="50" placeholder="예: 2.0">
+                </div>
+
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="portal-vein">
+                        <span>문맥 침범</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="hepatic-vein">
+                        <span>간정맥 침범</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="extrahepatic">
+                        <span>간외 전이</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 전신 상태 -->
+            <div class="input-group">
+                <h3 class="group-title">전신 상태</h3>
+
+                <div class="input-field">
+                    <label for="ecog-ps">ECOG Performance Status</label>
+                    <select id="ecog-ps">
+                        <option value="0">0 - 정상 활동</option>
+                        <option value="1">1 - 경미한 증상</option>
+                        <option value="2">2 - 낮 시간 50% 미만 누워있음</option>
+                        <option value="3">3 - 낮 시간 50% 이상 누워있음</option>
+                        <option value="4">4 - 완전히 누워있음</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 계산 버튼 -->
+            <button id="calculate-btn" class="calculate-btn">병기 계산</button>
+
+            <!-- 에러 메시지 -->
+            <div id="error-message" class="error-message hidden"></div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" class="results-section hidden">
+            <!-- BCLC Stage Result -->
+            <div id="bclc-result" class="result-card bclc-card">
+                <h2 id="bclc-stage-name"></h2>
+                <p id="bclc-description"></p>
+                <p id="bclc-prognosis" class="prognosis"></p>
+            </div>
+
+            <!-- ALBI/mALBI Score -->
+            <div class="score-cards">
+                <div class="score-card albi-card">
+                    <span class="score-label">ALBI Score</span>
+                    <span id="albi-score" class="score-value"></span>
+                    <span id="albi-grade" class="score-grade"></span>
+                </div>
+                <div class="score-card malbi-card">
+                    <span class="score-label">mALBI Grade</span>
+                    <span id="malbi-grade" class="score-value"></span>
+                </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-label">Child-Pugh</span>
+                    <span id="cp-class" class="metric-value"></span>
+                    <span id="cp-score" class="metric-sub"></span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">ECOG PS</span>
+                    <span id="ecog-result" class="metric-value"></span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Milan</span>
+                    <span id="milan-result" class="metric-value"></span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">UCSF</span>
+                    <span id="ucsf-result" class="metric-value"></span>
+                </div>
+            </div>
+
+            <!-- Reclassification Alert -->
+            <div id="reclassification-alert" class="alert warning hidden">
+                <strong>ALBI-based 재분류:</strong> ALBI Grade 3으로 인해 Stage D로 재분류되었습니다.
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="treatment">치료 권고</button>
+                <button class="tab-btn" data-tab="albi-detail">ALBI 분석</button>
+                <button class="tab-btn" data-tab="detail">상세 정보</button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div id="treatment-tab" class="tab-content active">
+                <h3>1차 치료 권고</h3>
+                <div id="first-line-treatments"></div>
+
+                <h3>대안 치료</h3>
+                <div id="alternative-treatments"></div>
+
+                <div id="treatment-description" class="info-box"></div>
+                <div id="albi-consideration" class="info-box highlight"></div>
+                <div id="additional-notes"></div>
+            </div>
+
+            <div id="albi-detail-tab" class="tab-content">
+                <h3>ALBI Grade 분류</h3>
+                <div class="grade-table" id="albi-grade-table"></div>
+
+                <h3>mALBI Grade (Modified)</h3>
+                <div class="grade-table" id="malbi-grade-table"></div>
+
+                <h3>mALBI Grade별 예후</h3>
+                <div class="prognosis-cards" id="malbi-prognosis-cards"></div>
+            </div>
+
+            <div id="detail-tab" class="tab-content">
+                <h3>입력된 환자 정보</h3>
+                <div id="patient-summary"></div>
+
+                <h3>ALBI Score 계산 과정</h3>
+                <pre id="albi-calculation"></pre>
+
+                <h3>Child-Pugh Score 상세</h3>
+                <div id="cp-detail"></div>
+            </div>
+        </section>
+
+        <!-- Reference Section -->
+        <section class="reference-section">
+            <details>
+                <summary>ALBI-BCLC 가이드라인 및 주요 연구</summary>
+                <div class="reference-content">
+                    <h4>ALBI Score (Johnson et al. 2015)</h4>
+                    <code>ALBI = (log10 bilirubin x 0.66) + (albumin x -0.085)</code>
+                    <p>빌리루빈: μmol/L, 알부민: g/L</p>
+
+                    <h4>ALBI Grade 분류</h4>
+                    <table>
+                        <tr><th>Grade</th><th>ALBI Score</th><th>간기능</th></tr>
+                        <tr><td>Grade 1</td><td>≤ -2.60</td><td>양호</td></tr>
+                        <tr><td>Grade 2</td><td>> -2.60 ~ ≤ -1.39</td><td>중등도 저하</td></tr>
+                        <tr><td>Grade 3</td><td>> -1.39</td><td>심한 저하</td></tr>
+                    </table>
+
+                    <h4>mALBI Grade (Hiraoka et al. 2017)</h4>
+                    <table>
+                        <tr><th>Grade</th><th>ALBI Score</th><th>중앙 OS</th></tr>
+                        <tr><td>Grade 1</td><td>≤ -2.60</td><td>103개월</td></tr>
+                        <tr><td>Grade 2a</td><td>> -2.60 ~ ≤ -2.27</td><td>71개월</td></tr>
+                        <tr><td>Grade 2b</td><td>> -2.27 ~ ≤ -1.39</td><td>40개월</td></tr>
+                        <tr><td>Grade 3</td><td>> -1.39</td><td>-</td></tr>
+                    </table>
+
+                    <h4>주요 참고문헌</h4>
+                    <ol>
+                        <li>Johnson PJ et al. J Clin Oncol 2015;33:550-8</li>
+                        <li>Chan AWH et al. J Gastroenterol Hepatol 2016;31:1300-6</li>
+                        <li>Pinato DJ et al. J Hepatol 2017;66:338-46</li>
+                        <li>Hiraoka A et al. Liver Cancer 2017;6:325-36</li>
+                        <li>Hiraoka A et al. Liver Cancer 2019;8:121-9</li>
+                        <li>Kudo M. Liver Cancer 2022;11:99-106</li>
+                        <li>Reig M et al. J Hepatol 2022;76:681-93</li>
+                    </ol>
+                </div>
+            </details>
+        </section>
+
+        <!-- Disclaimer -->
+        <footer class="disclaimer">
+            <p><strong>면책조항:</strong> 이 도구는 임상 의사결정을 보조하기 위한 참고용입니다.
+            최종 치료 결정은 환자의 전반적인 상태, 선호도, 기관의 전문성 등을 종합적으로 고려하여
+            담당 의료진이 내려야 합니다.</p>
+        </footer>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>

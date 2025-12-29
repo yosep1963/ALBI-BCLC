@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__filesystem__list_directory",
+      "Bash(pip install:*)",
+      "Bash(streamlit run:*)",
+      "Bash(node --version)",
+      "Bash(npm install:*)",
+      "Bash(node generate-icons.js:*)",
+      "mcp__filesystem__directory_tree",
+      "Bash(python -m http.server:*)",
+      "mcp__filesystem__read_multiple_files",
+      "mcp__filesystem__read_media_file"
+    ]
+  }
+}
